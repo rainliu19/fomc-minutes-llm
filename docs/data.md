@@ -23,6 +23,16 @@ Each script is split into sections: run one at a time (Ctrl+Enter), in this orde
 | 6 | `pipeline/export_csvs.m` | Combines everything into the output CSVs | see Output files |
 | 7 (optional) | `pipeline/macroeconomic_data.m`, section 5 | Builds the meeting-aligned dataset | `fomc_aligned_macro.csv`, `fomc_aligned_macro.mat` |
 
+`export_csvs.m` needs the outputs of steps 2 to 5 and stops with an error if any are missing. Step 7 is not needed for the export.
+
+**Notes on the pulls**
+
+- **FRED** requests are paced (0.6 s apart) to stay under the rate limit. Failures are reported as warnings with the API key masked.
+- **S&P 500** comes from Yahoo's unofficial chart API. If it fails, save the `^GSPC` history from finance.yahoo.com as `data/raw/GSPC_yahoo_manual.csv` (columns `Date` and `Close`).
+- **Shiller** has no API: the script finds the current `ie_data.xls` link on [shillerdata.com](https://shillerdata.com/) and downloads it to `data/raw/`. If that fails, save it by hand as `data/raw/ie_data.xls`; if MATLAB cannot read `.xls`, convert it to `data/raw/ie_data.xlsx`.
+- **Frozen files.** `market_data_extra.m` reuses `gspc_daily.csv` and `shiller_monthly.csv` if they exist; set `refresh = true` at the top (or `FOMC_REFRESH`, above) to pull again.
+- **Treasury.** If the API fails, check the field names against the [FiscalData docs](https://fiscaldata.treasury.gov/api-documentation/). The same API has auction and issuance data (`auctions_query`) that could be added with the same paging pattern.
+
 ### Refreshing the data
 
 In MATLAB, from the repository root, `setup` and then:
@@ -37,7 +47,7 @@ fomc.refresh()                 % pull what is newer and score new minutes
 It returns what was due, what ran and anything that needs a person:
 
 - **An empty section in new minutes.** It checks that each new meeting's Participants' Views, Policy Action, Staff Economic Outlook and Financial Markets sections are not empty before scoring. The Fed renames headings now and then (from October 2026, "Policymakers' Discussion of Current Conditions, the Economic Outlook, and Monetary Policy Considerations"), and `sectionKey` in `fetch_fomc_minutes.m` sends a heading it does not know to Special Topics. Add the new heading there and run `fomc.refresh()` again.
-- **A failed check or pull.** A source that could not be checked is not "up to date"; a pull that fails stops the steps after it. The manual fallbacks are in the notes below.
+- **A failed check or pull.** A source that could not be checked is not "up to date"; a pull that fails stops the steps after it. The manual fallbacks are in the notes above.
 - **Scores left.** Scoring stops when memory is short or after `MaxMeetings` meetings (8); run it again to continue.
 
 Some changes to old rows are expected: FRED serves only a rolling window of `SP500` (10 years) and `BAMLH0A0HYM2` (3 years), so their oldest days drop off; `NFCI` is re-estimated over its whole history every week; recent monthly and quarterly values are revised (new vintages in `fred_vintages_long.csv`). An older minutes file that changes is worth a look: the Fed sometimes corrects minutes, but a scraper change shows as many files changing the same way.
@@ -50,16 +60,6 @@ After a refresh:
 4. The evaluations (`evals/`) need no re-run: every question is pinned to an as-of date, so new data does not change its answer.
 
 For unattended runs of single scripts (`matlab -batch`), `setenv("FOMC_SKIP_ALIGNED","1")` skips step 7 and `setenv("FOMC_REFRESH","1")` makes step 5 pull again; `fomc.refresh` sets both.
-
-`export_csvs.m` needs the outputs of steps 2 to 5 and stops with an error if any are missing. Step 7 is not needed for the export.
-
-**Notes on the pulls**
-
-- **FRED** requests are paced (0.6 s apart) to stay under the rate limit. Failures are reported as warnings with the API key masked.
-- **S&P 500** comes from Yahoo's unofficial chart API. If it fails, save the `^GSPC` history from finance.yahoo.com as `data/raw/GSPC_yahoo_manual.csv` (columns `Date` and `Close`).
-- **Shiller** has no API: the script finds the current `ie_data.xls` link on [shillerdata.com](https://shillerdata.com/) and downloads it to `data/raw/`. If that fails, save it by hand as `data/raw/ie_data.xls`; if MATLAB cannot read `.xls`, convert it to `data/raw/ie_data.xlsx`.
-- **Frozen files.** `market_data_extra.m` reuses `gspc_daily.csv` and `shiller_monthly.csv` if they exist; set `refresh = true` at the top (or `FOMC_REFRESH`, above) to pull again.
-- **Treasury.** If the API fails, check the field names against the [FiscalData docs](https://fiscaldata.treasury.gov/api-documentation/). The same API has auction and issuance data (`auctions_query`) that could be added with the same paging pattern.
 
 ## Output files
 

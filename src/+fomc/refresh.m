@@ -60,7 +60,12 @@ function out = refresh(nvp)
     end
     out.steps = steps;
     if isempty(steps)
-        fprintf("Nothing to do: %s\n", ternary(report.stale, "newer data exists but cannot be pulled (see problems)", "the data is current"));
+        if isempty(out.problems)
+            fprintf("Nothing to do: the data is current\n");
+        else
+            fprintf("Nothing pulled, and not everything could be checked or pulled:\n");
+            fprintf("  %s\n", out.problems);
+        end
         return
     end
     fprintf("Due: %s\n", strjoin(steps, ", "));
@@ -92,7 +97,7 @@ function out = refresh(nvp)
         end
         out.ran(end+1) = step;
     end
-    clear("fomc.data.load")       % its cache holds the data from before the pull
+    forgetData()                  % fomc.data.load's cache holds the data from before the pull
 
     % 3. Score, once each new meeting's minutes split into the sections the agents read
     if ismember("score", steps)
@@ -125,7 +130,7 @@ function out = refresh(nvp)
             system("ollama stop " + scorer + " >/dev/null 2>&1");   % free its memory
         end
     end
-    clear("fomc.data.load")
+    forgetData()                  % so this MATLAB's next fomc.data.load reads the new files
 
     fprintf("\nRan: %s\n", strjoin(out.ran, ", "));
     for p = out.problems
@@ -171,6 +176,12 @@ function problems = emptySections(root, meetings)
     end
 end
 
+function forgetData()
+    % fomc.data.load keeps the data in a persistent variable. clear("fomc.data.load") leaves it;
+    % clearing the file by its full path resets it.
+    clear(which("fomc.data.load"));
+end
+
 function tf = ollamaRunning()
     tf = system("pgrep -x ollama >/dev/null 2>&1") == 0;
 end
@@ -178,8 +189,4 @@ end
 function restoreEnv(before)
     setenv("FOMC_SKIP_ALIGNED", before(1));
     setenv("FOMC_REFRESH", before(2));
-end
-
-function out = ternary(cond, a, b)
-    if cond, out = a; else, out = b; end
 end
