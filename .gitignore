@@ -14,5 +14,5 @@ __pycache__/
 # Packaged desktop app (rebuild from FomcAnalyst.prj)
 *.mlappinstall
 
-# Claude Code worktrees (the project skills in .claude/skills/ are kept)
-.claude/worktrees/
+# Claude Code's local files
+.claude/

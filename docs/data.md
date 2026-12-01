@@ -23,7 +23,33 @@ Each script is split into sections: run one at a time (Ctrl+Enter), in this orde
 | 6 | `pipeline/export_csvs.m` | Combines everything into the output CSVs | see Output files |
 | 7 (optional) | `pipeline/macroeconomic_data.m`, section 5 | Builds the meeting-aligned dataset | `fomc_aligned_macro.csv`, `fomc_aligned_macro.mat` |
 
-**Is the data current?** `pipeline/check_freshness.m` asks each source for its newest data (the Fed's calendar pages for released minutes, FRED with `FRED_API_KEY`, Treasury FiscalData, Yahoo) and compares it with `data/`, without changing anything; it prints what is out of date and writes `logs/freshness.json`. In Claude Code, the `refresh-data` skill (`.claude/skills/refresh-data/`) runs that check and, when something is newer, the steps above, the scoring of new minutes, the tests and the app. For unattended runs (`matlab -batch`), `setenv("FOMC_SKIP_ALIGNED","1")` skips step 7 and `setenv("FOMC_REFRESH","1")` makes step 5 pull again.
+### Refreshing the data
+
+In MATLAB, from the repository root, `setup` and then:
+
+```matlab
+fomc.refresh(CheckOnly=true)   % what is out of date; changes nothing
+fomc.refresh()                 % pull what is newer and score new minutes
+```
+
+`fomc.refresh` runs `pipeline/check_freshness.m`, which asks each source for its newest data (the Fed's calendar pages for released minutes, FRED, Treasury FiscalData, Yahoo; not Shiller, which has no API) and writes `logs/freshness.json`. It then runs only the steps whose sources have newer data (`fomc.refreshSteps`): the minutes, the FRED and Treasury pull (sections 1 to 4), the market pull and the export, then `pipeline/score_minutes.m` for every meeting with no saved score of the scorer model. It needs `FRED_API_KEY` for anything but the minutes, and Ollama running with the scorer model (`fomc-qwen3`) to score; without them it does what it can and says what it left. It takes 5 to 15 minutes when there is something to pull. On an 8 GB Mac, run it with the web app and every other MATLAB closed, and restart the web app afterwards: it caches the data.
+
+It returns what was due, what ran and anything that needs a person:
+
+- **An empty section in new minutes.** It checks that each new meeting's Participants' Views, Policy Action, Staff Economic Outlook and Financial Markets sections are not empty before scoring. The Fed renames headings now and then (from October 2026, "Policymakers' Discussion of Current Conditions, the Economic Outlook, and Monetary Policy Considerations"), and `sectionKey` in `fetch_fomc_minutes.m` sends a heading it does not know to Special Topics. Add the new heading there and run `fomc.refresh()` again.
+- **A failed check or pull.** A source that could not be checked is not "up to date"; a pull that fails stops the steps after it. The manual fallbacks are in the notes below.
+- **Scores left.** Scoring stops when memory is short or after `MaxMeetings` meetings (8); run it again to continue.
+
+Some changes to old rows are expected: FRED serves only a rolling window of `SP500` (10 years) and `BAMLH0A0HYM2` (3 years), so their oldest days drop off; `NFCI` is re-estimated over its whole history every week; recent monthly and quarterly values are revised (new vintages in `fred_vintages_long.csv`). An older minutes file that changes is worth a look: the Fed sometimes corrects minutes, but a scraper change shows as many files changing the same way.
+
+After a refresh:
+
+1. Run `buildtool`. New minutes move `fomc.latestAnchor()` and the meeting count. Fix a failing test so it checks the same fact as before: update a count of the dataset's size, keep a test of a figure the docs report for a fixed period on that period (e.g. `theBacktestMatchesWhatTheDocsReport`, through the 2026-09-16 decision), and never loosen an assertion. A failure on the new meeting's content (decision, vote, section) is a finding about the parser.
+2. Update the docs' statements of the current data: the meeting count and "January 2008 to <month year>" (here, `README.md`, `docs/agent_interface.md`, `docs/how_the_tools_work.md`, `docs/performance.md`), and the Output files table below. With new minutes, recount the figures measured over all meetings (the rate-path score rows, the meetings with no lean, the meetings with no forecast comparison). Leave results measured on a fixed period and dated records as they are.
+3. Restart the web app. An installed copy of the desktop app (`FomcAnalyst.mlappinstall`) holds the data it was packaged with: repackage it from `FomcAnalyst.prj` and reinstall.
+4. The evaluations (`evals/`) need no re-run: every question is pinned to an as-of date, so new data does not change its answer.
+
+For unattended runs of single scripts (`matlab -batch`), `setenv("FOMC_SKIP_ALIGNED","1")` skips step 7 and `setenv("FOMC_REFRESH","1")` makes step 5 pull again; `fomc.refresh` sets both.
 
 `export_csvs.m` needs the outputs of steps 2 to 5 and stops with an error if any are missing. Step 7 is not needed for the export.
 
@@ -32,7 +58,7 @@ Each script is split into sections: run one at a time (Ctrl+Enter), in this orde
 - **FRED** requests are paced (0.6 s apart) to stay under the rate limit. Failures are reported as warnings with the API key masked.
 - **S&P 500** comes from Yahoo's unofficial chart API. If it fails, save the `^GSPC` history from finance.yahoo.com as `data/raw/GSPC_yahoo_manual.csv` (columns `Date` and `Close`).
 - **Shiller** has no API: the script finds the current `ie_data.xls` link on [shillerdata.com](https://shillerdata.com/) and downloads it to `data/raw/`. If that fails, save it by hand as `data/raw/ie_data.xls`; if MATLAB cannot read `.xls`, convert it to `data/raw/ie_data.xlsx`.
-- **Frozen files.** `market_data_extra.m` reuses `gspc_daily.csv` and `shiller_monthly.csv` if they exist; set `refresh = true` at the top to pull again.
+- **Frozen files.** `market_data_extra.m` reuses `gspc_daily.csv` and `shiller_monthly.csv` if they exist; set `refresh = true` at the top (or `FOMC_REFRESH`, above) to pull again.
 - **Treasury.** If the API fails, check the field names against the [FiscalData docs](https://fiscaldata.treasury.gov/api-documentation/). The same API has auction and issuance data (`auctions_query`) that could be added with the same paging pattern.
 
 ## Output files

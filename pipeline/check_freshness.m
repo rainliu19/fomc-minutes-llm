@@ -1,7 +1,7 @@
 %% check_freshness.m
 % Asks each source the pipeline pulls from what its newest data is, compares that with the
-% dataset in data/, and says what is out of date. Changes nothing in data/. Run from the
-% repository root, in MATLAB or unattended:
+% dataset in data/, and says what is out of date. Changes nothing in data/. fomc.refresh runs it
+% first and pulls what it finds; on its own, run it from the repository root, in MATLAB or unattended:
 %   matlab -batch "run('pipeline/check_freshness.m')"
 % About a minute (FRED requests are paced as in macroeconomic_data.m). Writes the report to
 % logs/freshness.json (logs/ is not in git) and prints a summary.
