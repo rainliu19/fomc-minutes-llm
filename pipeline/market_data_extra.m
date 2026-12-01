@@ -7,7 +7,8 @@
 %   2. Shiller CAPE: the script finds the current ie_data.xls link on https://shillerdata.com/
 %      (no API). If that fails, download it by hand to data/raw/ie_data.xls. If MATLAB cannot
 %      read .xls, save it as .xlsx in Excel or Numbers as data/raw/ie_data.xlsx.
-%   3. Output CSVs are frozen: once they exist the script reuses them. Set refresh = true to pull again.
+%   3. Output CSVs are frozen: once they exist the script reuses them. Set refresh = true (or
+%      setenv("FOMC_REFRESH","1") before running, which survives the clear below) to pull again.
 
 clear; clc;
 % Paths are relative to the repository root: step up if the current folder is pipeline/.
@@ -16,7 +17,7 @@ if endsWith(pwd, "pipeline"), cd(".."); end
 startDate = datetime(1990,1,1);
 outDir    = "data";
 rawDir    = fullfile(outDir,"raw");
-refresh   = false;                         % false: reuse existing CSVs. true: pull again
+refresh   = getenv("FOMC_REFRESH") == "1";  % false (default): reuse existing CSVs. true: pull again
 if ~isfolder(outDir), mkdir(outDir); end
 if ~isfolder(rawDir), mkdir(rawDir); end
 % Output files
