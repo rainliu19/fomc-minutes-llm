@@ -6,6 +6,11 @@ function c = catalog()
 %   text by file name (the agent's prompt is its body plus the page for the question's topic).
 %   The function of each specialist is named here in code, not in the md files, so a compiled app
 %   (MATLAB Compiler) can find it. organizer has no function.
+%
+%   See also fomc.agents.route, fomc.agents.subAgent, fomc.skills.parseFrontmatter
+arguments (Output)
+    c struct            % one entry per agent
+end
 
 persistent cached
 if ~isempty(cached)

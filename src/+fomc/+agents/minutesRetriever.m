@@ -1,13 +1,22 @@
 function r = minutesRetriever(ctx, brief)
 %MINUTESRETRIEVER The minutes retriever (stage 1): the decision card or best paragraphs, with ids.
 %   r = fomc.agents.minutesRetriever(ctx, brief)
-%   RAIN'S AGENT. The code that was in fomc.focus.minutesPrefetch is below, unchanged (the
-%   local function lookup and its helpers); this function only wraps it in the agent contract
-%   (docs/agents.md). It calls the same pieces as before: fomc.focus.window, fomc.tools.dispatch,
-%   fomc.data.* and fomc.guard.*. Replace lookup, or this whole file, keeping this signature:
-%   the code finds the paragraphs; the sub-agent (fomc.agents.subAgent, prompt in
-%   agents/minutes.md and the page agents/minutes/<topic>.md the lookup chose) summarizes them with their ids. Set meetingDate ("YYYY-MM-DD" or "").
-%   Only minutes released by ctx.asOf; every claim carries a paragraph id.
+%   The code finds the paragraphs (the local function lookup, which uses fomc.focus,
+%   fomc.tools.dispatch, fomc.data and fomc.guard); the sub-agent (fomc.agents.subAgent, prompt in
+%   agents/minutes.md and the page agents/minutes/<topic>.md the lookup chose) summarizes them
+%   with their ids. Only minutes released by ctx.asOf; every claim carries a paragraph id.
+%   The rubric scorer reads the report's meetingDate next. Replace lookup, or this whole file,
+%   keeping this signature (docs/agents.md).
+%   Owner: Rain.
+%
+%   See also fomc.agents.subAgent, fomc.agents.report, fomc.retrieve.rank
+arguments (Input)
+    ctx (1,1) struct    % the run's state: anchor date, data, config, trace (fomc.context)
+    brief (1,1) struct  % question, route and earlier agents' reports (built by fomc.agents.run)
+end
+arguments (Output)
+    r (1,1) struct      % the agent's report; meetingDate is "YYYY-MM-DD" or ""
+end
 
 [text, recs, meeting, topic] = lookup(ctx, brief.question, brief.isAnalysis);
 date = "";
@@ -30,7 +39,6 @@ function [text, recs, meeting, topic] = lookup(ctx, question, isAnalysis)
 %   text is added to the question; recs are tool-call records for the trace and the
 %   citation check. Data-only questions get nothing. meeting: the meeting the text is about
 %   (NaT when none). topic: which page of agents/minutes/ the sub-agent reads with its prompt.
-%   This is the minutes retriever's lookup (fomc.agents.minutesRetriever).
 
 % Nothing to do unless prefetch is on and the question is about the minutes
 text = "";

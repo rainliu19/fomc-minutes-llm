@@ -1,7 +1,8 @@
 function [s, answer, structured, calls] = run(s, msg, nvp)
 %RUN One user turn through the organizer: route, run the specialists in stages, write, check.
 %   [s, answer, structured, calls] = fomc.agents.run(s, msg, Format="chat" | "analysis", Team=true)
-%   The entry for every turn (web app, fomc.runAgent, fomc.chat):
+%   The entry for every turn (web app, fomc.runAgent, fomc.chat). Needs a session from
+%   fomc.newSession; returns it updated, to pass to the next turn. The steps:
 %     1. fomc.agents.route picks the stages (agents/organizer.md);
 %     2. each stage's agents run (fomc.agents.runStage) and hand back reports;
 %     3. their texts become the lookups the writer sees, in place of fomc.focus.prefetch, and
@@ -15,12 +16,19 @@ function [s, answer, structured, calls] = run(s, msg, nvp)
 %   s.lastLookupAgents says which agent made each lookup and s.lastAgentIssues which agents
 %   failed ("" if none). Team=false skips all of that: the writer alone, with the harness's own
 %   lookups (fomc.focus.prefetch) and no critic, its events under the name "agent".
-
-arguments
-    s (1,1) struct
-    msg (1,1) string
-    nvp.Format (1,1) string {mustBeMember(nvp.Format, ["chat", "analysis"])} = "chat"
-    nvp.Team (1,1) logical = true
+%
+%   See also fomc.newSession, fomc.agents.route, fomc.agents.runStage, fomc.runTurn, fomc.agents.critic
+arguments (Input)
+    s (1,1) struct      % the session (fomc.newSession)
+    msg (1,1) string    % the user's question
+    nvp.Format (1,1) string {mustBeMember(nvp.Format, ["chat", "analysis"])} = "chat"  % "analysis" adds the structured analysis
+    nvp.Team (1,1) logical = true  % false: the writer alone
+end
+arguments (Output)
+    s (1,1) struct      % the updated session
+    answer              % the answer text
+    structured          % score or analysis output, [] for a chat answer
+    calls struct        % tool-call records behind the answer
 end
 if ~nvp.Team
     s.ctx.agent = "agent";

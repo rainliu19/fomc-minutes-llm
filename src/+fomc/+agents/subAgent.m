@@ -1,23 +1,33 @@
 function r = subAgent(ctx, brief, name, evidence, recs, topic)
 %SUBAGENT A specialist as a sub-agent: its own prompt and tools, a short model loop on what its code found.
 %   r = fomc.agents.subAgent(ctx, brief, name, evidence, recs, topic)
-%   The agent's code has already looked things up (evidence, and recs, the tool-call records
-%   behind it). The sub-agent is the writer's loop (fomc.runTurn) in a fresh conversation: its
-%   system prompt is the body of agents/<name>.md plus the page agents/<name>/<topic>.md for the
-%   topic the lookup found (none when topic is "" or has no page), only that file's tools are offered (and
-%   enforced by fomc.tools.dispatch), and the evidence is its first message. It may call its
-%   tools for more, then writes a short report. Code checks the report (fomc.guard.checkReport:
-%   no id or number its sources lack); a bad report, a failed model or no model falls back to
-%   the evidence, so facts are never lost. A report that cites none of the evidence's paragraph
-%   ids also falls back (the writer cannot cite it). No model call when there is no evidence, when
-%   it is shorter than cfg.agentSummarizeOver or the agent's own summarizeOver, whichever is longer
-%   (see config.m and agents/market.md), in analysis mode (its grounding check
-%   needs the raw text) or without brief.llmFor (a model factory f(cfg, prompt, tools) that
-%   fomc.agents.run sets). The agent_model trace event says which, or how long the model took.
-
-if nargin < 6
-    topic = "";
+%   Called by a specialist once its code has looked things up. The sub-agent is the writer's loop
+%   (fomc.runTurn) in a fresh conversation: its system prompt is the body of agents/<name>.md plus
+%   the page agents/<name>/<topic>.md for the topic the lookup found (none when topic is "" or has
+%   no page), only that file's tools are offered (and enforced by fomc.tools.dispatch), and the
+%   evidence is its first message. It may call its tools for more, then writes a short report.
+%   Code checks the report (fomc.guard.checkReport: no id or number its sources lack); a bad
+%   report, a failed model or no model falls back to the evidence, so facts are never lost. A
+%   report that cites none of the evidence's paragraph ids also falls back (the writer cannot cite
+%   it). No model call when there is no evidence, when it is shorter than cfg.agentSummarizeOver or
+%   the agent's own summarizeOver, whichever is longer (see config.m and agents/market.md), in
+%   analysis mode (its grounding check needs the raw text) or without brief.llmFor (a model factory
+%   f(cfg, prompt, tools) that fomc.agents.run sets). The agent_model trace event says which, or
+%   how long the model took.
+%
+%   See also fomc.runTurn, fomc.agents.catalog, fomc.agents.report, fomc.guard.checkReport
+arguments (Input)
+    ctx (1,1) struct    % the run's state (fomc.context)
+    brief (1,1) struct  % question, route and model factory (fomc.agents.run)
+    name                % the agent's name, as in agents/<name>.md
+    evidence            % the text the agent's code found
+    recs                % tool-call records behind the evidence
+    topic = ""          % page of agents/<name>/ to add to the prompt
 end
+arguments (Output)
+    r (1,1) struct      % the agent's report (fomc.agents.report)
+end
+
 r = fomc.agents.report(name, text=evidence, calls=recs);
 c = fomc.agents.catalog();
 a = c([c.name] == name);

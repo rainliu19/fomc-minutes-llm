@@ -1,13 +1,22 @@
 function r = rubricScorer(ctx, brief)
 %RUBRICSCORER The rubric scorer (stage 2).
 %   r = fomc.agents.rubricScorer(ctx, brief)
-%   AARYA'S AGENT. Score questions: the skill's scorer, one rubric dimension per model call
-%   (scoreQuestion below, which was fomc.skills.scoreRequest, unchanged; it calls the skill's
-%   own fomc.skills.* functions); text is the score JSON and structured its checked result. Household
-%   questions: which way the minutes point for the rate (fomc.data.minutesDirection: the saved
-%   AI score, else word rules) for the meeting the minutes agent found, else the latest
-%   released one; direction and meetingDate go to the consumer view. To replace this agent
-%   keep this signature; the contract is in docs/agents.md.
+%   Score questions: the skill's scorer, one rubric dimension per model call (the local function
+%   scoreQuestion, which calls the skill's own fomc.skills.* functions); text is the score JSON
+%   and structured its checked result. Household questions: which way the minutes point for the
+%   rate (fomc.data.minutesDirection: the saved AI score, else word rules) for the meeting the
+%   minutes agent found, else the latest released one; direction and meetingDate go to the
+%   consumer view. To replace this agent keep this signature; the contract is in docs/agents.md.
+%   Owner: Aarya.
+%
+%   See also fomc.skills.scoreByDimension, fomc.data.minutesDirection, fomc.agents.consumerView
+arguments (Input)
+    ctx (1,1) struct    % the run's state: anchor date, data, config, trace (fomc.context)
+    brief (1,1) struct  % question, route, earlier reports; session on the score route
+end
+arguments (Output)
+    r (1,1) struct      % the agent's report (fomc.agents.report)
+end
 
 if brief.route == "score"
     s = brief.session;
@@ -37,10 +46,9 @@ end
 
 function [answer, output] = scoreQuestion(s, userMsg)
 %SCOREQUESTION Score the meetings a user's message names, one rubric dimension per model call.
-%   [answer, output] = fomc.skills.scoreRequest(s, userMsg)
+%   [answer, output] = scoreQuestion(s, userMsg)
 %   s: the session. answer: the score JSON (or the question to ask the user); output: the
-%   skill's result (ok, issues, failedDimensions, attempts and score or scores). Used by
-%   fomc.runTurn and by the rubric scorer agent (fomc.agents.rubricScorer).
+%   skill's result (ok, issues, failedDimensions, attempts and score or scores).
 % Route one or more requested meeting dates to the validated score skill. Each meeting is
 % scored one dimension per model call (fomc.skills.scoreByDimension), so every prompt fits
 % the local models' 8,192-token window; the one-call fomc.skills.scoreMeeting sends the full

@@ -1,13 +1,26 @@
 function [s, answer] = critic(s, msg, answer, calls)
 %CRITIC Check the writer's answer in code; on a failure ask for one rewrite (Generator-Critic call loop).
 %   [s, answer] = fomc.agents.critic(s, msg, answer, calls)
-%   Each round runs fomc.guard.review (paragraph ids, citations, figures, plain words), which
-%   is code only and sees the answer, not the writer's conversation. If it fails, the writer
-%   gets agents/organizer.md's "Critic" message once and the rewrite replaces the draft in the
-%   history (the message itself is not kept). Rounds are capped by cfg.criticRounds in code: the
-%   draft is round 1, so the default 2 allows one rewrite. An answer that still fails is
-%   marked unverified in s.lastReview (the critic trace events carry the same), never looped on.
-%   The rewrite is the writer's call (it shows in the writer's column, from the critic).
+%   Runs after the writer (fomc.runTurn). Each round runs fomc.guard.review (paragraph ids,
+%   citations, figures, plain words), which is code only and sees the answer, not the writer's
+%   conversation. If it fails, the writer gets agents/organizer.md's "Critic" message once and the
+%   rewrite replaces the draft in the history (the message itself is not kept). Rounds are capped
+%   by cfg.criticRounds in code: the draft is round 1, so the default 2 allows one rewrite. An
+%   answer that still fails is marked unverified in s.lastReview (the critic trace events carry
+%   the same), never looped on. The rewrite is the writer's call (it shows in the writer's column,
+%   from the critic).
+%
+%   See also fomc.agents.run, fomc.guard.review, fomc.guard.draftProblem
+arguments (Input)
+    s (1,1) struct      % the session after the writer's turn
+    msg                 % the user's question
+    answer              % the writer's draft
+    calls struct        % tool-call records behind the draft
+end
+arguments (Output)
+    s (1,1) struct      % the session, with lastReview set
+    answer              % the checked or rewritten answer
+end
 
 cfg = s.ctx.cfg;
 s.lastReview = struct("rounds", 0, "unverified", false, "issues", "", "fromCode", false);

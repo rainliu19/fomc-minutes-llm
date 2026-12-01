@@ -2,24 +2,28 @@ function [s, answer, structured, calls] = runTurn(s, userMsg, nvp)
 %RUNTURN One user turn: call the model, run its tools, repeat until it answers.
 %   [s, answer, structured, calls] = fomc.runTurn(s, userMsg, Format="chat" | "analysis")
 %
-%   The course's harness loop, by hand: the model asks for tools, this function runs them
-%   (through fomc.tools.dispatch, which applies the guardrails), appends each result with
+%   The writer's loop, which the sub-agents also use: the model asks for tools, this function runs
+%   them (through fomc.tools.dispatch, which applies the guardrails), appends each result with
 %   its call id, and calls the model again, until it replies without tool calls or after
 %   cfg.maxToolRounds. "analysis" then writes and checks the structured analysis
 %   (fomc.analysis.structure); structured is [] in chat mode. calls: one record per tool
 %   call (name, args, result, ok, ms); the first s.lastLookups of them are the harness's own
 %   lookups (fomc.focus.prefetch). A failed turn is rolled back so the session stays valid.
-%   Lookups: the specialist agents' work (fomc.agents.run), a struct of text, recs and structured
-%   (and from: the agents whose reports the text carries), used in place of the harness's own lookups
-%   and, for scoring, in place of the score.
-%   Nudge false: do not push the model to read minutes first (specialist agents without minutes tools).
-
-arguments
-    s (1,1) struct
-    userMsg (1,1) string
-    nvp.Format (1,1) string {mustBeMember(nvp.Format, ["chat", "analysis"])} = "chat"
-    nvp.Lookups = []
-    nvp.Nudge (1,1) logical = true
+%
+%   See also fomc.agents.run, fomc.agents.subAgent, fomc.tools.dispatch, fomc.newSession
+arguments (Input)
+    s (1,1) struct          % the session (fomc.newSession)
+    userMsg (1,1) string    % the question
+    nvp.Format (1,1) string {mustBeMember(nvp.Format, ["chat", "analysis"])} = "chat"  % "analysis" adds the structured analysis
+    nvp.Lookups = []        % the specialists' work (fomc.agents.run): text, recs, structured and from (whose reports
+                            % the text carries), used in place of the harness's own lookups and, for scoring, the score
+    nvp.Nudge (1,1) logical = true  % false: do not push the model to read minutes first (agents without minutes tools)
+end
+arguments (Output)
+    s (1,1) struct          % the updated session
+    answer                  % the answer text
+    structured              % score or analysis output, [] for a chat answer
+    calls struct            % tool-call records of this turn
 end
 
 % Set up: pick the focus window for this question, and keep the history so a failed turn can be undone

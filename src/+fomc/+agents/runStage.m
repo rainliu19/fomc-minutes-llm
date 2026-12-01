@@ -1,12 +1,23 @@
 function reports = runStage(ctx, stage, k, brief)
 %RUNSTAGE Run the agents of one stage and return their reports, in the stage's order.
 %   reports = fomc.agents.runStage(ctx, stage, k, brief)
-%   One after another by default: a stage is mostly quick lookups and the one local model
-%   answers one call at a time anyway. With cfg.parallel and more than one agent, they run at
-%   the same time on thread workers (no new process, no second model; needs Parallel Computing
-%   Toolbox, else serial), unless memory is short
+%   Each agent runs through fomc.agents.runOne, one after another by default: a stage is mostly
+%   quick lookups and the one local model answers one call at a time anyway. With cfg.parallel
+%   and more than one agent, they run at the same time on thread workers (no new process, no
+%   second model; needs Parallel Computing Toolbox, else serial), unless memory is short
 %   (fomc.util.memoryShort). Each worker writes its trace to its own file; the lines are added
 %   to the run's trace in the stage's order, so they never interleave.
+%
+%   See also fomc.agents.runOne, fomc.agents.run
+arguments (Input)
+    ctx (1,1) struct    % the run's state: anchor date, data, config, trace (fomc.context)
+    stage struct        % the agents of this stage (fomc.agents.catalog entries)
+    k                   % the stage's number, for the trace
+    brief (1,1) struct  % question, route and earlier agents' reports (built by fomc.agents.run)
+end
+arguments (Output)
+    reports struct      % one report per agent (fomc.agents.report), in the stage's order
+end
 
 n = numel(stage);
 par = ctx.cfg.parallel && n > 1 && license("test", "Distrib_Computing_Toolbox") == 1;

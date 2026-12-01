@@ -10,19 +10,23 @@ function r = report(agent, nvp)
 %     direction     which way the minutes point for the rate, for the consumer view
 %     structured    the skill's score output, for score questions
 %     ok, error     a failed agent returns ok=false and says why; it never throws
-%     ms            time taken (set by fomc.agents.runStage)
-
-arguments
-    agent (1,1) string
-    nvp.ok (1,1) logical = true
-    nvp.text (1,1) string = ""
-    nvp.ids (:,1) string = strings(0, 1)
-    nvp.calls struct = struct("name", {}, "args", {}, "result", {}, "ok", {}, "ms", {})
-    nvp.meetingDate (1,1) string = ""
-    nvp.direction (1,1) string = ""
-    nvp.structured = []
-    nvp.error (1,1) string = ""
-    nvp.ms (1,1) double = 0
+%     ms            time taken (set by fomc.agents.runOne)
+%
+%   See also fomc.agents.runOne
+arguments (Input)
+    agent (1,1) string                  % the agent's name
+    nvp.ok (1,1) logical = true         % false when the agent failed
+    nvp.text (1,1) string = ""          % facts for the writer
+    nvp.ids (:,1) string = strings(0, 1)  % paragraph ids behind the text
+    nvp.calls struct = struct("name", {}, "args", {}, "result", {}, "ok", {}, "ms", {})  % tool calls made
+    nvp.meetingDate (1,1) string = ""   % meeting the question is about
+    nvp.direction (1,1) string = ""     % which way the minutes point
+    nvp.structured = []                 % score output
+    nvp.error (1,1) string = ""         % why it failed
+    nvp.ms (1,1) double = 0             % time taken
+end
+arguments (Output)
+    r (1,1) struct                      % the report
 end
 r = nvp;
 r.agent = agent;
