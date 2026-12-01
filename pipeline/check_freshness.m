@@ -27,12 +27,12 @@ dataDir = "data";
 today = dateshift(datetime("now"), "start", "day");
 opts = weboptions("Timeout", 60, "UserAgent", "Mozilla/5.0", "ContentType", "text");
 dict = readtable(fullfile(dataDir, "series_dictionary.csv"), TextType="string");
-localLast = @(id) datetime(dict.last_date(dict.series_id == id), "InputFormat", "yyyy-MM-dd");
+localLast = @(id) toDate(dict.last_date(dict.series_id == id));
 fmt = @(d) string(d, "yyyy-MM-dd");
 
 %% 1. Minutes
 minutes = readtable(fullfile(dataDir, "minutes", "fomc_minutes.csv"), TextType="string");
-have = datetime(minutes.MeetingDate, "InputFormat", "yyyy-MM-dd");
+have = toDate(minutes.MeetingDate);
 baseURL = "https://www.federalreserve.gov";
 links = parseMinutesLinks(webread(baseURL + "/monetarypolicy/fomccalendars.htm", opts));
 % The calendar page covers the last five years; earlier years have their own pages. Only
@@ -52,7 +52,7 @@ isNew = ~ismember(links.MeetingDate, have) & links.ReleaseDate <= today;
 newMeetings = links(isNew, :);
 report.minutes = struct( ...
     "localLatestMeeting", fmt(max(have)), ...
-    "localLatestRelease", fmt(max(datetime(minutes.ReleaseDate, "InputFormat", "yyyy-MM-dd"))), ...
+    "localLatestRelease", fmt(max(toDate(minutes.ReleaseDate))), ...
     "remoteLatestMeeting", fmt(max(links.MeetingDate)), ...
     "localCount", numel(have), ...
     "stale", any(isNew));
@@ -136,7 +136,7 @@ report.series = rows;
 staleSeries = rows([rows.stale]);
 failed = rows(arrayfun(@(x) x.note ~= "", rows));
 report.staleSeriesCount = numel(staleSeries);
-report.failedChecks = string({failed.series});
+report.failedChecks = {failed.series};     % a cell, so the JSON is a list even with one
 report.stale = report.minutes.stale || ~isempty(staleSeries);
 report.checkedAt = string(datetime("now"), "yyyy-MM-dd HH:mm");
 
@@ -161,6 +161,15 @@ function row = seriesRow(id, source, localDate, remoteDate, note)
     row = struct("series", id, "source", source, ...
         "local", string(localDate, "yyyy-MM-dd"), "remote", string(remoteDate, "yyyy-MM-dd"), ...
         "stale", ~isnat(remoteDate) && (isnat(localDate) || remoteDate > localDate), "note", string(note));
+end
+
+function d = toDate(x)
+    % readtable reads yyyy-MM-dd columns as datetime; accept text too, in case it does not
+    if ~isdatetime(x)
+        d = datetime(x, "InputFormat", "yyyy-MM-dd");
+    else
+        d = dateshift(x, "start", "day");
+    end
 end
 
 function out = ternary(cond, a, b)

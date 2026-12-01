@@ -101,8 +101,8 @@ empty, add the new heading to `sectionKey`, rerun step a, and only then score.
 model; check that before running (`grep -n scorerModel pipeline/score_minutes.m`): a version
 that uses `cfg.model` finds no saved scores in the chat model's folder and rescores every
 meeting into a folder nothing reads. Ollama must be
-running (`pgrep -x ollama || (ollama serve >/dev/null 2>&1 &)`) with the default model from
-`models/models.json` (`ollama list`). Then:
+running (`pgrep -x ollama || (ollama serve >/dev/null 2>&1 &)`) with the scorer model
+(`ollama list | grep fomc-qwen3`). Then:
 
 ```bash
 "$MATLAB" -batch "maxMeetings = 8; run('pipeline/score_minutes.m')"
@@ -132,6 +132,11 @@ message (`general-purpose`), each with the new meetings, the before/after dates 
 - `macro_market_wide.csv` and `series_dictionary.csv`: the last date advanced, no date after
   today, the same series count as before the pull (`git show HEAD:data/series_dictionary.csv`),
   `units`/`fred_title` still filled in.
+- Changes to old rows are expected for some series, not a scraper fault: `NFCI` is re-estimated
+  over its whole history every week (about 1,800 cells of `macro_market_wide.csv`), FRED serves
+  only a rolling window of `SP500` (10 years) and `BAMLH0A0HYM2` (3 years), so their oldest days
+  drop off, and recent monthly and quarterly values are revised (new vintages in
+  `fred_vintages_long.csv`). Anything else changing in old rows is a finding.
 - One score file per new meeting, `ok: true`.
 
 **Docs updater** (edits only `README.md` and `docs/*.md`):
@@ -151,7 +156,8 @@ message (`general-purpose`), each with the new meetings, the before/after dates 
 measured on all meetings: the rate-path score rows (`docs/agent_interface.md`,
 `docs/how_the_tools_work.md`), the meetings with no lean (`fomc.data.policyViews`, `lean == ""`)
 and with no forecast comparison (`fomc.data.forecastRevisions`, `inflation`/`activity == ""`).
-Recount them on the new data in one `-batch` script (read each `data/scores/fomc-qwen3/*.json`
+They depend only on the minutes and the saved scores: if step a and step e did not run,
+skip the recount and say so. Otherwise recount them on the new data in one `-batch` script (read each `data/scores/fomc-qwen3/*.json`
 `score.dimensions.rate_path.score`; call `fomc.data.load()` once) and update the numbers. Dated
 records ("on 2026-11-05; all 150 passed") stay as written; add the new meetings after them.
 
@@ -203,7 +209,7 @@ The page reads the anchor date, meeting count and range from `fomc.web.info` whe
 `fomc.data.load` caches the CSVs inside the MATLAB engine, so a restart is all the app needs.
 
 1. Free memory first (no other MATLAB; `ollama stop` the scorer model), then `preview_start`
-   with name `fomc-chat` (`uv run app.py`, port 8787; it starts Ollama and MATLAB, about a
+   with name `fomc-chat` (defined in `.claude/launch.json`: `uv run app.py`, port 8787; it starts Ollama and MATLAB, about a
    minute). **Expect its memory guard to refuse right after the MATLAB runs**: they leave
    several GB of swap in use, and `server/runtime.py` stops at over 3.6 GB of swap even when
    pressure is normal ("Not enough memory ... Set FOMC_FORCE=1 to start anyway"). Don't set
