@@ -90,10 +90,12 @@ classdef testOutlook < matlab.unittest.TestCase
             s = step(r, "MORTGAGE30US");
             tc.verifyEqual([s.now, s.before, s.sixMonthsBefore], [7.28, 6.76, 6.11], AbsTol=0.005);
             tc.verifyTrue(s.sinceFirstChange);
-            for id = ["PCEC96", "PCEPILFE", "MICH"]
+            for id = ["PCEC96", "PCEPILFE"]
                 s = step(r, id);
                 tc.verifyFalse(s.sinceFirstChange, id + ": its latest reading (August) is before the increase");
             end
+            % MICH's September reading counts as known at the end of September (series_availability.csv)
+            tc.verifyTrue(step(r, "MICH").sinceFirstChange, "MICH: its September reading is after the increase");
             tc.verifySubstring(r.summary, "Too early to show the increase");
             tc.verifyEqual(r.market.suggests, "further increases");
         end
@@ -284,7 +286,7 @@ classdef testOutlook < matlab.unittest.TestCase
             % names the readings that are too early, and says the rates already moved
             tc.verifySubstring(tail, "Market rates and borrowing costs already show the change");
             tc.verifySubstring(tail, "Only these are too early to show it, as readings from before the first change: " + ...
-                "real consumer spending growth, core PCE inflation, consumers' expected inflation.");
+                "real consumer spending growth, core PCE inflation.");
             % It gave "risks tilted to the upside" for inflation up and growth balanced
             tc.verifySubstring(tail, "Give the staff's view of each risk as written, not one for both: inflation tilted " + ...
                 "to the upside [2026-09-16/staffOutlook/3]; growth and jobs balanced");

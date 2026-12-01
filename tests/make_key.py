@@ -3,7 +3,7 @@
     python tests/make_key.py cards.csv
 
 The cards come from fomc.data.decisionCards, which tests/testDecisions.m checks against the actual
-rate change for all 150 meetings, so the key is read from data, not typed by hand. Export them from
+rate change for every meeting, so the key is read from data, not typed by hand. Export them from
 MATLAB first (see docs/performance.md). The key is fixed by a seed: rerunning gives the same first 50 cases.
 
 Each case: id, category, as_of, questions (asked in order in one chat), checks (regexes the LAST
@@ -101,7 +101,7 @@ def outlook_cases():
     # "cut") and for calling a different move likely ("The Fed is likely to hold rates at its next
     # meeting" when it cut). The direction is the next decision where the data have it (July 2024 ->
     # September cut, June 2022 -> July increase, January 2026 -> March hold) and the minutes' lean for
-    # September 2026, whose next meeting is after the data end.
+    # September 2026, whose next meeting (October 28, 2026) was not in the data when the key was made.
     words = {"up": r"increas\w*|rais\w*|hik\w*|tighten\w*|firm\w*",
              "down": r"cut\w*|eas(e|ing)|lower\w*|reduc\w*",
              "hold": r"hold\w*|steady|unchanged|pause\w*|keep\w*|maintain\w*"}

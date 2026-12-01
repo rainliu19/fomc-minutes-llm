@@ -112,8 +112,10 @@ classdef testMinutesDirection < matlab.unittest.TestCase
 
         function theBacktestMatchesWhatTheDocsReport(tc)
             % Each set of minutes against the next decision, as known the day the minutes came out.
-            % The cutoff 0.5 was chosen on 2008-2018 and tested unchanged on 2019 on.
+            % The cutoff 0.5 was chosen on 2008-2018 and tested unchanged on 2019 on, through the
+            % decision of 2026-09-16: the period the docs report, fixed as the data grows.
             T = backtest(tc.D);
+            T = T(T.next <= datetime(2026,9,16), :);
             train = T(T.next < datetime(2019,1,1), :);
             test = T(T.next >= datetime(2019,1,1), :);
             tc.verifyEqual([height(train), height(test), sum(test.action ~= "hold")], [87, 62, 22]);

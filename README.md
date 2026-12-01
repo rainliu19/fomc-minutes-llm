@@ -29,7 +29,7 @@ Open http://localhost:8787. It starts Ollama and MATLAB, checks memory first, an
 ## What it does
 
 - **Point in time.** Pick an anchor date. The agent sees only minutes released by then, and data as it was known then (revisions included). Guardrails refuse anything later.
-- **Facts from code.** Decisions, votes and dissents are read from the minutes by pattern matching and checked against the real rate changes for all 150 meetings.
+- **Facts from code.** Decisions, votes and dissents are read from the minutes by pattern matching and checked against the real rate changes for all 151 meetings.
 - **Where policy may go.** `assessEconomy` sets the economy against the Fed's goals, what markets expect and what the latest minutes point to; `getOutlook` gathers the evidence on what recent rate moves may mean for borrowing, spending, prices and the interest the Treasury pays on federal debt. Both read everything as known on the anchor date.
 - **AI scores of the minutes.** The model scores each set of minutes once, ahead of time, on the rate path from -1 (dovish) to +1 (hawkish); the next-meeting reading takes the minutes' direction from those scores, with word rules as the baseline, and both are tested against what the Fed did next.
 - **Checkable answers.** Answers cite paragraph ids. The page shows each exact paragraph and flags anything unverified.
@@ -118,7 +118,7 @@ result.attempts    % the most attempts any dimension needed, one to three
 | `src/` | The agent, written in MATLAB (`src/+fomc`, below). |
 | `agents/` | The prompts of the multi-agent team: the organizer, the minutes, market, scorer and consumer specialists, and `shared/asof.md`, the point-in-time rules every agent gets. |
 | `skills/` | Model-readable skill instructions, rubrics and output schemas. |
-| `pipeline/` | MATLAB scripts that download and clean the data (FRED, Yahoo, Shiller, Treasury, the minutes). Run them only to refresh data. `score_minutes.m` has the model score the rate path of new minutes (Ollama must be running). |
+| `pipeline/` | MATLAB scripts that download and clean the data (FRED, Yahoo, Shiller, Treasury, the minutes). Run them only to refresh data; `check_freshness.m` says whether anything is newer (the `refresh-data` Claude Code skill in `.claude/skills/` runs the whole refresh). `score_minutes.m` has the model score the rate path of new minutes (Ollama must be running). |
 | `data/` | The collected data: CSVs, one text file per set of minutes in `data/minutes/`, and the AI's saved scores of each set in `data/scores/<model>/`. The agent reads these. |
 | `tests/` | Automated checks: MATLAB tests (`buildtool test`), Python tests, and the live model evaluation (`bench_live.py` for one agent or `--multi`, `bench_baseline.py` for the bare model, `make_key.py`, `measure_memory.py`, `export_evals.py`) and the lookahead-bias evaluation (`bench_lookahead.py`, `make_lookahead_*.py`, `lookahead_score.py`). |
 | `evals/` | The answer key (57 questions: 50 drawn from the decision cards, 7 forward-looking written by hand), a held-out key of 36 more questions (`heldout/`), and the saved runs of every model as multi-agent, one agent and bare model. `lookahead/` holds the lookahead-bias key, runs and extra question sets; `archive-2026-10/`, `archive-2026-11-multi-v1/`, `-v2/` and `lookahead/archive/` hold retired runs. The Evaluation page (`/evaluation`) reads them. |
