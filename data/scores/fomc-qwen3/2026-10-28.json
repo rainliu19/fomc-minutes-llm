@@ -1,0 +1,94 @@
+{
+  "meetingDate": "2026-10-28",
+  "model": "fomc-qwen3",
+  "scoredOn": "2026-11-22",
+  "ok": true,
+  "issues": [],
+  "dimensionsScored": "rate_path",
+  "score": {
+    "meeting_date": "2026-10-28",
+    "scale": "hawkish_positive",
+    "dimensions": {
+      "rate_path": {
+        "status": "scored",
+        "score": 1,
+        "confidence": "high",
+        "rationale": "The minutes show a majority supporting a hold, with a strong forward-looking bias toward future rate increases to combat persistent inflation. A few participants signal caution about inflation persistence, but no clear easing bias. The decision to hold is framed as a temporary step, not a weakening of commitment to inflation control.",
+        "evidence": [
+          {
+            "quote": "Many of these participants pointed to benefits in accumulating additional information, which would help in determining the policy stance appropriate to ensure a timely return of inflation to the Committee's 2 percent goal.",
+            "paragraph_ref": "2026-10-28/participantsViews/9"
+          },
+          {
+            "quote": "With regard to the outlook for monetary policy in the months ahead, almost all participants judged that, under their baseline outlooks for inflation and the labor market, further action to raise the target range for the federal funds rate—broadly consistent",
+            "paragraph_ref": "2026-10-28/participantsViews/11"
+          },
+          {
+            "quote": "A few participants observed that inflation could prove more persistent than anticipated, in which case a shift to a more restrictive policy stance could become necessary.",
+            "paragraph_ref": "2026-10-28/participantsViews/11"
+          }
+        ]
+      },
+      "inflation": {
+        "status": "not_discussed",
+        "score": null,
+        "confidence": null,
+        "rationale": "Not scored in this run.",
+        "evidence": []
+      },
+      "labor_market": {
+        "status": "not_discussed",
+        "score": null,
+        "confidence": null,
+        "rationale": "Not scored in this run.",
+        "evidence": []
+      },
+      "economic_activity": {
+        "status": "not_discussed",
+        "score": null,
+        "confidence": null,
+        "rationale": "Not scored in this run.",
+        "evidence": []
+      },
+      "financial_conditions": {
+        "status": "not_discussed",
+        "score": null,
+        "confidence": null,
+        "rationale": "Not scored in this run.",
+        "evidence": []
+      },
+      "balance_sheet": {
+        "status": "not_discussed",
+        "score": null,
+        "confidence": null,
+        "rationale": "Not scored in this run.",
+        "evidence": []
+      },
+      "risk_balance": {
+        "status": "not_discussed",
+        "score": null,
+        "confidence": null,
+        "rationale": "Not scored in this run.",
+        "evidence": []
+      }
+    }
+  },
+  "passages": {
+    "rate_path": [
+      "2026-10-28/participantsViews/7",
+      "2026-10-28/participantsViews/8",
+      "2026-10-28/participantsViews/9",
+      "2026-10-28/participantsViews/10",
+      "2026-10-28/participantsViews/11",
+      "2026-10-28/staffFinancial/2",
+      "2026-10-28/financialMarkets/3",
+      "2026-10-28/financialMarkets/5",
+      "2026-10-28/policyAction/1",
+      "2026-10-28/policyAction/4",
+      "2026-10-28/policyAction/11",
+      "2026-10-28/policyAction/15",
+      "2026-10-28/policyAction/16",
+      "2026-10-28/specialTopics/7"
+    ]
+  }
+}

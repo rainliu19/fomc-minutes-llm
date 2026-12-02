@@ -16,7 +16,10 @@ addpath("src");
 
 % Which dimensions, and which model; the tools read the rate path
 dimensions = "rate_path";          % or all seven: leave this line out of the call below
+% The scorer's model (cfg.scorerModel, fomc-qwen3), not the chat model: the tools read the saved
+% scores of the scorer's model (fomc.data.minutesDirection)
 cfg = fomc.config(verbose=false);
+cfg = fomc.config(verbose=false, model=cfg.scorerModel);
 model = cfg.model;
 
 D = fomc.data.load();

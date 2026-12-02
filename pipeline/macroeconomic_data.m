@@ -129,6 +129,9 @@ end
 % on the same API; same paging pattern as getTreasuryDebt below.
 
 %% 5. Build meeting-aligned dataset (as-of join, no look-ahead)
+% Optional and not read by the agent. setenv("FOMC_SKIP_ALIGNED","1") skips it in an unattended run
+% (matlab -batch), which runs every section.
+if getenv("FOMC_SKIP_ALIGNED") == "1", return; end
 % Dates the info set ends: the day before each meeting
 meet = readtable(fullfile(outDir,"fomc_meeting_dates.csv"));
 meet.Date = datetime(meet.Date);

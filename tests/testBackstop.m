@@ -65,7 +65,7 @@ classdef testBackstop < matlab.unittest.TestCase
         end
 
         function everyMeetingHasMinutesText(tc)
-            tc.verifyEqual(height(tc.D.meetings), 150);
+            tc.verifyEqual(height(tc.D.meetings), 151);
             tc.verifyTrue(all(strlength(tc.D.meetings.Body) > 5000));
         end
 
